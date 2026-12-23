@@ -6,7 +6,7 @@
   <title>WoW: Forever 2D 전술 보드 — 지하 심굴 &amp; 하이잘 정상</title>
   <meta name="description" content="월드 오브 워크래프트: 포에버 지하 심굴(10인 9넴)·하이잘 정상(20인 13넴) 모바일 2D 인터랙티브 전술 보드 &amp; 공대장 브리핑 가이드" />
   <meta property="og:title" content="WoW: Forever 2D 전술 보드 (지하 심굴 · 하이잘 정상)" />
-  <meta property="og:description" content="공대원 공유용 모바일 2D 진형도 · 페이즈 전환 · 역할 필터 · 전 보스 유튜브 실전 영상" />
+  <meta property="og:description" content="공대원 공유용 모바일 2D 진형도 · 페이즈 전환 · 역할 필터 · 전 보스 실전 시점 스크린샷" />
   <style>
     :root {
       --background: #0f1115;
@@ -195,6 +195,41 @@
     }
     .boss-card-btn.is-active .boss-num { background: rgba(0,0,0,0.2); color: inherit; }
     .boss-name-txt { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1; min-width: 0; }
+
+    /* In-combat Reference Screenshot & Lightbox Modal */
+    .shot-trigger {
+      display: block; width: 100%; padding: 0; border: 1px solid var(--border);
+      border-radius: 12px; overflow: hidden; background: var(--background);
+      position: relative; transition: border-color 0.15s ease;
+    }
+    .shot-trigger:hover { border-color: var(--primary); }
+    .shot-img { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; }
+    .shot-time-badge {
+      padding: 2px 7px; border-radius: 6px; font-size: 11px; font-weight: 700;
+      background: var(--background); border: 1px solid var(--border); color: var(--primary);
+      white-space: nowrap;
+    }
+    .shot-modal {
+      display: none; position: fixed; inset: 0; z-index: 100;
+      background: rgba(0, 0, 0, 0.88); padding: 16px;
+      align-items: center; justify-content: center; flex-direction: column; gap: 10px;
+    }
+    .shot-modal.is-open { display: flex; }
+    .shot-modal-inner {
+      max-width: 980px; width: 100%; display: flex; flex-direction: column; gap: 8px;
+    }
+    .shot-modal-img {
+      width: 100%; height: auto; max-height: 78vh; object-fit: contain;
+      border-radius: 12px; border: 1px solid rgba(255,255,255,0.18); background: #000;
+    }
+    .shot-modal-bar {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      color: #f1f5f9; font-size: 12px;
+    }
+    .shot-modal-close {
+      padding: 6px 12px; border-radius: 8px; font-size: 12px; font-weight: 700;
+      background: var(--primary); color: var(--primary-foreground); border: none; flex-shrink: 0;
+    }
   </style>
 </head>
 <body>
@@ -256,6 +291,9 @@
       <div id="phaseInfo" class="rounded-xl bg-[var(--background)] border border-[var(--border)] p-3 space-y-1.5"></div>
     </section>
 
+    <!-- Reference Combat Screenshot Card -->
+    <section id="shotCard" class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-3 sm:p-4 space-y-2"></section>
+
     <section class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-3 sm:p-4 space-y-3">
       <div class="flex gap-1.5 overflow-x-auto no-scrollbar whitespace-nowrap">
         <button data-role="lead" type="button" class="role-tab px-3 py-1.5 rounded-lg text-xs font-semibold border border-[var(--border)] transition">🎙️ 공대장</button>
@@ -274,6 +312,17 @@
 
   <div id="toast" class="fixed bottom-4 left-1/2 -translate-x-1/2 px-4 py-2 rounded-full text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)] shadow-lg opacity-0 pointer-events-none transition-opacity duration-200 z-50">복사되었습니다</div>
 
+  <div id="shotModal" class="shot-modal" role="dialog" aria-modal="true" aria-label="실전 화면 확대 보기">
+    <div class="shot-modal-inner">
+      <div class="shot-modal-bar">
+        <span id="shotModalTitle" class="font-bold truncate"></span>
+        <button id="shotModalClose" type="button" class="shot-modal-close">✕ 닫기</button>
+      </div>
+      <img id="shotModalImg" class="shot-modal-img" alt="실전 전투 확대 화면" />
+      <p id="shotModalCaption" class="text-xs" style="color:#cbd5e1; margin:0;"></p>
+    </div>
+  </div>
+
   <script>
     const BOSSES = [
   {
@@ -285,20 +334,6 @@
     "en": "Chillhowl",
     "comp": "2탱 · 2~3힐 · 5~6딜",
     "tag": "벽 주차 · 10중첩 교대 · 돌풍 20m 이탈",
-    "videos": [
-      {
-        "label": "Sunhoon 3:29",
-        "url": "https://www.youtube.com/watch?v=NDc3uGhIFxE"
-      },
-      {
-        "label": "달려라와웅 5:09",
-        "url": "https://www.youtube.com/watch?v=aGiB3R2nTsY"
-      },
-      {
-        "label": "게임조무사 00:00",
-        "url": "https://www.youtube.com/watch?v=Z0gXFclYtWo&t=0s"
-      }
-    ],
     "arena": "rect",
     "briefing": "한기포효는 탱 교대와 얼음장 회피 싸움입니다. 냉기 저항 오라 켜고 벽에 붙여서 한 방향으로 이동합니다. 매서운 추위 10중첩에 교대, 혹한의 돌풍 오면 다 같이 20미터 밖으로 빠지세요!",
     "wipes": [
@@ -546,7 +581,12 @@
           }
         ]
       }
-    ]
+    ],
+    "shot": {
+      "img": "./images/chillhowl.jpg",
+      "time": "01:05",
+      "caption": "우측 대형 얼음 장판·눈덩이가 전개되는 가운데 탱커·근딜은 상단 보스 쪽, 원거리는 좌측 안전지대에 산개한 교전 장면"
+    }
   },
   {
     "id": "amethrax",
@@ -557,20 +597,6 @@
     "en": "Amethrax",
     "comp": "2탱 · 2~3힐 · 5~6딜",
     "tag": "매 수정파괴자 교대 · 3타 생존기 · 시계 방향",
-    "videos": [
-      {
-        "label": "Sunhoon 4:56",
-        "url": "https://www.youtube.com/watch?v=Zs0Tosjtpfg"
-      },
-      {
-        "label": "달려라와웅 5:00",
-        "url": "https://www.youtube.com/watch?v=VtxOVNGZL4g"
-      },
-      {
-        "label": "게임조무사 06:39",
-        "url": "https://www.youtube.com/watch?v=Z0gXFclYtWo&t=399s"
-      }
-    ],
     "arena": "circle",
     "briefing": "아메스랙스는 탱 교대와 공간 관리입니다. 등을 외곽 벽에 대고 시계 방향으로 돌며 매 수정파괴자마다 칼교대! 3번째 타격에 큰 생존기 올리시고 전기 선 피하세요!",
     "wipes": [
@@ -810,7 +836,12 @@
           }
         ]
       }
-    ]
+    ],
+    "shot": {
+      "img": "./images/amethrax.jpg",
+      "time": "01:38",
+      "caption": "보스 아래 붉은 원 주변에 탱커·근딜이 붙고, 보라색 수정 기둥이 퍼진 방 뒤편에서 원딜·힐러가 산개한 교전 장면"
+    }
   },
   {
     "id": "well",
@@ -821,20 +852,6 @@
     "en": "The Well of Sorrow",
     "comp": "1~2탱 · 2힐 · 6~7딜",
     "tag": "4~5분 광폭화 DPS 체크 · 8m 이격 · 18중첩 정화",
-    "videos": [
-      {
-        "label": "Sunhoon 3:35",
-        "url": "https://www.youtube.com/watch?v=eT6DJQA8hwM"
-      },
-      {
-        "label": "오찌디 24중첩",
-        "url": "https://www.youtube.com/watch?v=oJrjLsKk51c"
-      },
-      {
-        "label": "달려라와웅 3:57",
-        "url": "https://www.youtube.com/watch?v=rI0sS9mIrHY"
-      }
-    ],
     "arena": "circle",
     "briefing": "슬픔의 샘은 4~5분짜리 DPS 체크! 최소 1명은 근접 상시 유지하고 압도적인 힘 대상자는 타 공대원과 8m 이상 이격! ~18중첩(숙련 시 20~24중첩)까지 극딜 후 눈물 쫄이 남긴 개별 초록 바닥 밟아 지우세요!",
     "wipes": [
@@ -1067,7 +1084,12 @@
           }
         ]
       }
-    ]
+    ],
+    "shot": {
+      "img": "./images/well.jpg",
+      "time": "01:30",
+      "caption": "슬픔의 샘 주변 붉은 위험 장판 밖으로 원거리 공대원이 산개해 극딜하며 중첩·바닥을 관리하는 장면"
+    }
   },
   {
     "id": "khalith",
@@ -1078,20 +1100,6 @@
     "en": "Khalith & Arrax",
     "comp": "1탱 + 1감속 드리블 · 2~3힐",
     "tag": "동시 처치 · 아락스 주위 회전 드리블 · 거미줄 컷",
-    "videos": [
-      {
-        "label": "Sunhoon 4:14",
-        "url": "https://www.youtube.com/watch?v=98pYeoG8l2I"
-      },
-      {
-        "label": "달려라와웅 7:23",
-        "url": "https://www.youtube.com/watch?v=hOo4x7-87eY"
-      },
-      {
-        "label": "게임조무사 01:55",
-        "url": "https://www.youtube.com/watch?v=Z0gXFclYtWo&t=115s"
-      }
-    ],
     "arena": "circle",
     "briefing": "거미 듀오는 동시 처치! 아락스는 중앙 고정(관통 생존기), 칼리스는 감속 걸고 주시자가 아락스 주위를 크게 돕니다. 거미줄 묶이면 즉시 부수고, 파멸의 역병 칼해제!",
     "wipes": [
@@ -1309,7 +1317,12 @@
           }
         ]
       }
-    ]
+    ],
+    "shot": {
+      "img": "./images/khalith.jpg",
+      "time": "01:31",
+      "caption": "칼리스·아락스가 분리된 상태에서 붉은 바닥 장판과 중앙 녹색 바닥을 피해 공대원이 산개·회전 드리블하는 장면"
+    }
   },
   {
     "id": "tangleclaw",
@@ -1320,20 +1333,6 @@
     "en": "Elder Tangleclaw",
     "comp": "2탱 · 2~3힐 · 5~6딜",
     "tag": "토템: 불→물→바람→대지 · 5m 산개 · 30% 쿨기",
-    "videos": [
-      {
-        "label": "Sunhoon 4:24",
-        "url": "https://www.youtube.com/watch?v=o22RaFV56Tg"
-      },
-      {
-        "label": "달려라와웅 토템",
-        "url": "https://www.youtube.com/watch?v=weMoBL6XbuA"
-      },
-      {
-        "label": "게임조무사 08:37",
-        "url": "https://www.youtube.com/watch?v=Z0gXFclYtWo&t=517s"
-      }
-    ],
     "arena": "circle",
     "briefing": "얽힌발톱은 보스 뒤 5m 산개! 토템 뜨면 무조건 보스 손 떼고 불 → 물 → 바람 → 대지 순으로 자르세요. 거품 바로 터뜨리고 30%에 쿨기 다 올립니다!",
     "wipes": [
@@ -1563,7 +1562,12 @@
           }
         ]
       }
-    ]
+    ],
+    "shot": {
+      "img": "./images/tangleclaw.jpg",
+      "time": "01:33",
+      "caption": "장로 얽힌발톱(37%)을 12시 방향에 탱킹하며 공대원이 중앙·하단에 5m 산개해 토템·패턴에 대응하는 장면"
+    }
   },
   {
     "id": "dellynar",
@@ -1574,20 +1578,6 @@
     "en": "Del'lynar Songwood",
     "comp": "2탱 (A·B조) · 2~3힐 · 5~6딜",
     "tag": "구슬 4회(+500%) 교대 · 분신 8m · 9~10% 시간정지 만피",
-    "videos": [
-      {
-        "label": "Sunhoon 3:00",
-        "url": "https://www.youtube.com/watch?v=Sov_r64rxIw"
-      },
-      {
-        "label": "Walter K 보기",
-        "url": "https://www.youtube.com/watch?v=ocjf-toFHpA"
-      },
-      {
-        "label": "달려라와웅 3:43",
-        "url": "https://www.youtube.com/watch?v=pP3Apctt9Hk"
-      }
-    ],
     "arena": "rect",
     "briefing": "비전 구슬 4회 충전(+500% 취약성)! A/B조(탱1+차단/소크 3, 4인 2조) 교대 소크하고 구슬마다 탱커도 칼교대! 무적 분신 4기 8m 이격, 룬 폭풍 12초간 5m 산개, 구슬 2회마다 반대 벽 전력 질주! 9~10% 시간 정지(12초) 전 만피!",
     "wipes": [
@@ -1802,7 +1792,12 @@
           }
         ]
       }
-    ]
+    ],
+    "shot": {
+      "img": "./images/dellynar.jpg",
+      "time": "01:05",
+      "caption": "지하 심굴 중앙 석실 원형 바닥 근처에서 델리나르 송우드와 교전하며 보주·진형 대응이 진행되는 장면"
+    }
   },
   {
     "id": "ravus",
@@ -1813,20 +1808,6 @@
     "en": "Ravus and Darlissa",
     "comp": "2탱 · 2~3힐 · 5~6딜",
     "tag": "체력 공유 · 양 끝 분리 · 매혹 CC+50% 해제",
-    "videos": [
-      {
-        "label": "Sunhoon 3:02",
-        "url": "https://www.youtube.com/watch?v=JhkHrzh6u2M"
-      },
-      {
-        "label": "Walter K 보기",
-        "url": "https://www.youtube.com/watch?v=hyf8AT4Il5M"
-      },
-      {
-        "label": "달려라와웅 3:43",
-        "url": "https://www.youtube.com/watch?v=3rf-8ToPpyc"
-      }
-    ],
     "arena": "rect",
     "briefing": "생명력 공유 듀오! 둘을 방 뒤 양 끝으로 완전히 찢어놓습니다. 매혹은 최장거리 유인자가 받아주고, 걸리면 즉시 CC 후 체력 50%까지만 깎아 푸세요! 힐러는 풀릴 때까지 힐 스탑!",
     "wipes": [
@@ -2055,7 +2036,12 @@
           }
         ]
       }
-    ]
+    ],
+    "shot": {
+      "img": "./images/ravus.jpg",
+      "time": "01:22",
+      "caption": "원형 방에서 붉은 연결선과 보라색 구체·바닥 마법진 패턴을 피해 공대가 분리·산개 이동하는 장면"
+    }
   },
   {
     "id": "sonya",
@@ -2066,20 +2052,6 @@
     "en": "Sonya Darkhallow",
     "comp": "2탱 · 2~3힐 · 5~6딜",
     "tag": "★헬 구간 · 95% 방감 교대 · 어둠 3박자 · 화신 스턴+올인",
-    "videos": [
-      {
-        "label": "소냐 6:04 킬",
-        "url": "https://youtu.be/eO_ROemw9bU"
-      },
-      {
-        "label": "두치 6~9넴 공략",
-        "url": "https://www.youtube.com/watch?v=Lo3UUyMC58I"
-      },
-      {
-        "label": "껨꽁략 전멸 분석",
-        "url": "https://www.youtube.com/watch?v=suQ4__M1cQg"
-      }
-    ],
     "arena": "circle",
     "briefing": "소냐는 4가지만! ①등 벽 탱+어둠의 일격(95% 방감) 1초 칼교대 ②빛=원딜 13m 산개 ③75·50·25% 어둠=외곽 ⭐밀집 후 1·2·3타 이동·정지(덫 X/빔 기둥 뒤) ④26~28% 쿨기 세이브 → ~20% 복수의 화신에 스턴(심망→급가)+폭탄·암보물 100% 올인!",
     "wipes": [
@@ -2411,7 +2383,12 @@
           }
         ]
       }
-    ]
+    ],
+    "shot": {
+      "img": "./images/sonya.jpg",
+      "time": "초반 일반",
+      "caption": "탱커는 벽/기둥 고정, 근딜 밀착·원딜 13m 좌우 산개로 칼날 부채·어둠 페이즈를 준비하는 실제 공대 진형"
+    }
   },
   {
     "id": "umbrinoth",
@@ -2422,16 +2399,6 @@
     "en": "Umbrinoth",
     "comp": "1탱 · 3힐 · 6딜 (실전 검증)",
     "tag": "★최상위 미너프 · 1탱 6딜 · 신격·신비폭탄 · 똥개 폭발",
-    "videos": [
-      {
-        "label": "랑에 1탱 8:26",
-        "url": "https://www.youtube.com/watch?v=txC_yasNE0U"
-      },
-      {
-        "label": "두치 개방~처치",
-        "url": "https://www.youtube.com/watch?v=Lo3UUyMC58I"
-      }
-    ],
     "arena": "circle",
     "briefing": "히든 움브리노스는 너프 안 된 최상위 보스! 1탱 3힐 6딜 풀도핑 권장. 마법 저항 물약 복용, 지옥불 베기 소크 교대, 파멸 이탈 후 해제, 무리하게 뒤잡지 마세요! 후반 쫄은 신격·신비의 폭탄, 똥개 폭발 회피!",
     "wipes": [
@@ -2649,7 +2616,12 @@
           }
         ]
       }
-    ]
+    ],
+    "shot": {
+      "img": "./images/umbrinoth.jpg",
+      "time": "08:26 킬 직전",
+      "caption": "1탱 3힐 6딜 조합으로 혼돈의 비(16회)·후반 악마 쫄 패턴을 버티며 광폭화 5초 전 처치하는 장면"
+    }
   },
   {
     "id": "bandalar",
@@ -2660,16 +2632,6 @@
     "en": "Bandalar, Summit Guardian",
     "comp": "2탱 · 5힐 · 13딜",
     "tag": "등 뒤 밀집 · 나무 정령 광역 · 전방 베기 회피",
-    "videos": [
-      {
-        "label": "센터로드 14:01",
-        "url": "https://youtu.be/AexOeNspUvE?t=841"
-      },
-      {
-        "label": "게임조무사 13넴",
-        "url": "https://www.youtube.com/watch?v=pe5m1diheIA"
-      }
-    ],
     "arena": "circle",
     "briefing": "반달라는 기본기 싸움! 메인탱이 고개 반대로 돌리면 전원 꽁무니에 뭉쳐 계세요. 나무 정령 나오면 부탱이 보스 옆으로 붙여 광역으로 녹이고, 디버프 대상자만 밖으로 빠져 터뜨리세요.",
     "wipes": [
@@ -2863,7 +2825,12 @@
           }
         ]
       }
-    ]
+    ],
+    "shot": {
+      "img": "./images/bandalar.jpg",
+      "time": "14:13",
+      "caption": "원형 석재 단상 중앙에 나무 정령 쫄을 모아 광역 딜을 넣고 번개·연막 이펙트 속에서 진형을 유지하는 장면"
+    }
   },
   {
     "id": "decay",
@@ -2874,16 +2841,6 @@
     "en": "Ancient of Decay",
     "comp": "2~3탱 · 5힐 · 12~13딜",
     "tag": "2중첩 교대 · 경로 버섯 금지 · 큰 버섯 🟠 추적",
-    "videos": [
-      {
-        "label": "센터로드 14:20",
-        "url": "https://youtu.be/AexOeNspUvE?t=860"
-      },
-      {
-        "label": "게임조무사 13넴",
-        "url": "https://www.youtube.com/watch?v=pe5m1diheIA"
-      }
-    ],
     "arena": "rect",
     "briefing": "부패의 고대정령은 2중첩 칼교대와 바닥 빼기! 균류증을 본진에서 바로 풀면 바닥이 깔립니다. 네모~달 이동 경로에만 절대 버섯 금지, 위아래로 빼세요! 큰 버섯은 공대장 🟠 징표만 따라가세요!",
     "wipes": [
@@ -3094,7 +3051,12 @@
           }
         ]
       }
-    ]
+    ],
+    "shot": {
+      "img": "./images/decay.jpg",
+      "time": "14:53",
+      "caption": "네모~달 이동 경로에는 버섯 바닥을 깔지 않고 위아래 외곽으로 유도하며 중앙에서 공대 힐·딜을 진행하는 진형"
+    }
   },
   {
     "id": "battalion",
@@ -3105,16 +3067,6 @@
     "en": "Time-Lost Battalion",
     "comp": "2~3탱 · 5힐 · 12~13딜",
     "tag": "3보스 40% 순환 · 요정 용 회오리 외곽 해제(낙사!)",
-    "videos": [
-      {
-        "label": "센터로드 01:58",
-        "url": "https://youtu.be/AexOeNspUvE?t=118"
-      },
-      {
-        "label": "게임조무사 13넴",
-        "url": "https://www.youtube.com/watch?v=pe5m1diheIA"
-      }
-    ],
     "arena": "circle",
     "briefing": "보스 3마리가 각 40%까지 비활성화된 뒤 한 바퀴 더 돕니다! 바위거인은 저주 해제+돌 피하기, 요정 용 회오리 걸리면 무조건 외곽 빠져서 해제받으세요(안 빠지면 공중 낙사 위험)!",
     "wipes": [
@@ -3311,7 +3263,12 @@
           }
         ]
       }
-    ]
+    ],
+    "shot": {
+      "img": "./images/battalion.jpg",
+      "time": "02:44",
+      "caption": "보라색 회오리와 원형 바닥 장판, 파란 연결선 속에서 공대원이 산개해 40% 순환 교전을 진행하는 장면"
+    }
   },
   {
     "id": "sylvestris",
@@ -3322,16 +3279,6 @@
     "en": "Sylvestris Dusksong",
     "comp": "2탱 · 5힐 · 13딜",
     "tag": "체력 공유 · 10~11m 산개 · 파멸 저주 칼해제 · 99% 쉴드 스왑",
-    "videos": [
-      {
-        "label": "센터로드 04:04",
-        "url": "https://youtu.be/AexOeNspUvE?t=244"
-      },
-      {
-        "label": "게임조무사 13넴",
-        "url": "https://www.youtube.com/watch?v=pe5m1diheIA"
-      }
-    ],
     "arena": "circle",
     "briefing": "실베스트리스·폭풍망령은 체력 공유! 전원 10~11m 산개(도탄 방지). 법사·드루이드는 파멸 저주 10초 뒤 즉사니까 목숨 걸고 칼해제! 한쪽에 99% 보호막 뜨면 즉시 반대 보스 딜!",
     "wipes": [
@@ -3556,7 +3503,12 @@
           }
         ]
       }
-    ]
+    ],
+    "shot": {
+      "img": "./images/sylvestris.jpg",
+      "time": "04:50",
+      "caption": "상단에서 탱커가 실베스트리스와 교전하는 동안 공대원이 모래 광장에 10~11m 산개해 연결 선에 대응하는 장면"
+    }
   },
   {
     "id": "gloomlurker",
@@ -3567,16 +3519,6 @@
     "en": "Old Gloomlurker",
     "comp": "2탱 · 5힐 · 13딜 (3파 특임)",
     "tag": "큰 쫄 딜 X · 3파 작은 쫄 · 녹색 빨대 이동 끊기",
-    "videos": [
-      {
-        "label": "센터로드 15:30",
-        "url": "https://youtu.be/AexOeNspUvE?t=930"
-      },
-      {
-        "label": "게임조무사 13넴",
-        "url": "https://www.youtube.com/watch?v=pe5m1diheIA"
-      }
-    ],
     "arena": "water",
     "briefing": "큰 쫄(안개잠복자)은 부탱이 데리고만 계세요(딜 X)! 힐 주는 작은 쫄은 냥꾼 포함 3파 특임조가 찾아 처리합니다. 녹색 빨대 꽂히면 보스·쫄 둘 다 안 죽으니 탱커가 바로 옆으로 이동해 끊으세요!",
     "wipes": [
@@ -3762,7 +3704,12 @@
           }
         ]
       }
-    ]
+    ],
+    "shot": {
+      "img": "./images/gloomlurker.jpg",
+      "time": "16:01",
+      "caption": "늙은 암울잠복자와 근접 교전 중 소환된 작은 쫄을 본진 외곽으로 유도해 특임조가 점사 처리하는 포지셔닝"
+    }
   },
   {
     "id": "gharalis",
@@ -3773,16 +3720,6 @@
     "en": "Gharalis the Abyssal",
     "comp": "2탱 · 5힐 · 13딜",
     "tag": "진주 수속 400% · 탱 1중 교대 · 유령 2회 킬",
-    "videos": [
-      {
-        "label": "센터로드 16:38",
-        "url": "https://youtu.be/AexOeNspUvE?t=998"
-      },
-      {
-        "label": "게임조무사 13넴",
-        "url": "https://www.youtube.com/watch?v=pe5m1diheIA"
-      }
-    ],
     "arena": "water",
     "briefing": "진주는 냥꾼 2명이 펫 어글 후 주워서 수속 400%로 이탈! 탱은 1중 교대, 독구름 걸리면 비명 피해 물에 잠깐 들어갔다 바로 나오세요. 5힐 막공은 카스리스 유령 2번 보고 잡습니다!",
     "wipes": [
@@ -3976,7 +3913,12 @@
           }
         ]
       }
-    ]
+    ],
+    "shot": {
+      "img": "./images/gharalis.jpg",
+      "time": "17:34",
+      "caption": "중앙 원형 단상에서 가랄리스와 교전하며 탱커·공대원이 단상 안팎(물가 인접)에 산개해 공략하는 장면"
+    }
   },
   {
     "id": "kathris",
@@ -3987,16 +3929,6 @@
     "en": "Kathris the Haunted",
     "comp": "2탱 · 5힐 · 13딜",
     "tag": "쫄 80% 너프! · 30·20·10% 3구역 · 비명 차단 · 저주 해제",
-    "videos": [
-      {
-        "label": "센터로드 00:00",
-        "url": "https://youtu.be/AexOeNspUvE?t=0"
-      },
-      {
-        "label": "게임조무사 13넴",
-        "url": "https://www.youtube.com/watch?v=pe5m1diheIA"
-      }
-    ],
     "arena": "circle",
     "briefing": "쫄 피통 80% 너프로 보너스 몹! 비명은 칼차단, 고통받는 정신 저주 칼해제, 영혼 뜯기는 지정 힐러 외 해제 X! 30% ❌/🟦 → 20% 🌙/🟢 → 10% 🟣/🟠에 최소 2명씩 겹치고 신격1·2→발구르기3·4!",
     "wipes": [
@@ -4195,7 +4127,12 @@
           }
         ]
       }
-    ]
+    ],
+    "shot": {
+      "img": "./images/kathris.jpg",
+      "time": "중반 전투",
+      "caption": "중앙 보스 고정 탱킹, 3구역 빛기둥 징표(❌·🟦 등) 기준으로 영혼 스턴·저주 해제를 수행하는 장면"
+    }
   },
   {
     "id": "anara",
@@ -4206,16 +4143,6 @@
     "en": "Anara Chillwind",
     "comp": "2탱 · 5힐 · 13딜",
     "tag": "징표 외곽 해제 · 쏟아지는 달빛=다리 밑! · 탱 악령불꽃 이탈",
-    "videos": [
-      {
-        "label": "센터로드 08:20",
-        "url": "https://youtu.be/AexOeNspUvE?t=500"
-      },
-      {
-        "label": "게임조무사 13넴",
-        "url": "https://www.youtube.com/watch?v=pe5m1diheIA"
-      }
-    ],
     "arena": "bridge",
     "briefing": "징표 붙으면 무조건 혼자 빠진 뒤 해제! 별똥별은 시전 바 끝날 때 함께 이동. 쏟아지는 달빛 대사 오면 다 같이 다리 밑에 숨으세요! 탱 악령의 불꽃은 본진 밖 빠진 뒤 해제!",
     "wipes": [
@@ -4414,7 +4341,12 @@
           }
         ]
       }
-    ]
+    ],
+    "shot": {
+      "img": "./images/anara.jpg",
+      "time": "09:20",
+      "caption": "원형 설원 단상에서 징표 대상자는 오른쪽, 별똥별은 왼쪽으로 거리 이격을 두는 실제 막공 포지셔닝"
+    }
   },
   {
     "id": "minderel",
@@ -4425,16 +4357,6 @@
     "en": "Elder Minderel",
     "comp": "2~3탱 · 5힐 · 12~13딜",
     "tag": "헌트리스 40% 광역 · 곰(2.7만) 스턴 2조 · 결정화 화염+25%",
-    "videos": [
-      {
-        "label": "센터로드 05:20",
-        "url": "https://youtu.be/AexOeNspUvE?t=320"
-      },
-      {
-        "label": "게임조무사 13넴",
-        "url": "https://www.youtube.com/watch?v=pe5m1diheIA"
-      }
-    ],
     "arena": "circle",
     "briefing": "1페: 헌트리스 2마리(40% 초대형 광역 주의) 잡으면서 갈퀴발톱 원딜 컷, 쫄 곰(2.7만·탱 불가)은 심망→급가 2조 스턴! 헌트리스 끝나면 Ala'ro 만피 힐 → 2페 결정화(화염+25%) 쿨기 폭발!",
     "wipes": [
@@ -4619,7 +4541,12 @@
           }
         ]
       }
-    ]
+    ],
+    "shot": {
+      "img": "./images/minderel.jpg",
+      "time": "06:46",
+      "caption": "설원 강가 지형에서 공대원이 산개해 장로 민데렐 및 소환 쫄(드루이드)과 교전하며 바닥·점사 위치를 잡는 장면"
+    }
   },
   {
     "id": "stillwind",
@@ -4630,16 +4557,6 @@
     "en": "Tracker Stillwind",
     "comp": "2탱 · 5힐 · 13딜",
     "tag": "절벽 낙사! · 톱니가시 첫 타 힐 · 바람=얼음 바닥 버티기",
-    "videos": [
-      {
-        "label": "센터로드 11:00",
-        "url": "https://youtu.be/AexOeNspUvE?t=660"
-      },
-      {
-        "label": "게임조무사 13넴",
-        "url": "https://www.youtube.com/watch?v=pe5m1diheIA"
-      }
-    ],
     "arena": "cliff",
     "briefing": "사방 절벽 낙사 즉사! 탱 빼고 전원 한 곳에 뭉쳐 일제 사격을 같이 옆으로 피하세요. 톱니가시 출혈 첫 타 매우 아프니 생존기·힐 집중! 울부짖는 바람 땐 얼음 바닥 위에서 반대 방향으로 뛰세요!",
     "wipes": [
@@ -4836,7 +4753,12 @@
           }
         ]
       }
-    ]
+    ],
+    "shot": {
+      "img": "./images/stillwind.jpg",
+      "time": "12:09",
+      "caption": "모래 지형에서 추적자 스틸윈드(41%)의 얼음 바닥(앵커)을 활용해 울부짖는 바람 밀림을 버티는 실제 장면"
+    }
   },
   {
     "id": "council",
@@ -4847,16 +4769,6 @@
     "en": "Council of Thorns",
     "comp": "4~5탱 (또는 3탱+흑마) · 5힐",
     "tag": "★막공의 벽 · 20m 분리 · 3탱+흑마 대안 · 센다리엘 원격",
-    "videos": [
-      {
-        "label": "가시의회 3:49",
-        "url": "https://youtu.be/rcz65wepEyY"
-      },
-      {
-        "label": "게임조무사 13넴",
-        "url": "https://www.youtube.com/watch?v=pe5m1diheIA"
-      }
-    ],
     "arena": "sanctum",
     "briefing": "4명 체력 공유! 4~5탱(또는 3탱+흑마 스타송 전담)으로 20m 이상 분리하세요. 센다리엘은 원격 탱킹(본진 허리케인 차단), 나무 정령은 남쪽 드리블(딜 X, 2분 이후 드리블탱 집중 힐), 메이브 평온 칼차단! 킬 후 말 걸지 마세요!",
     "wipes": [
@@ -5112,7 +5024,12 @@
           }
         ]
       }
-    ]
+    ],
+    "shot": {
+      "img": "./images/council.jpg",
+      "time": "02:23",
+      "caption": "기둥 옆 전투 구역에서 보스와 소환된 나무 정령 쫄을 분리·드리블하며 본진이 교전 중인 3탱+흑마 실전 화면"
+    }
   },
   {
     "id": "nythus",
@@ -5123,16 +5040,6 @@
     "en": "Nythus the Dreambound",
     "comp": "2탱 (전탱+보기) · 5힐 · 13딜",
     "tag": "★뿌리 광속 파괴 · 탱 거도! · 튕김 후 붙기 · 2배 극딜",
-    "videos": [
-      {
-        "label": "니투스 5:40",
-        "url": "https://youtu.be/KJZ1TFTZ4sg"
-      },
-      {
-        "label": "게임조무사 13넴",
-        "url": "https://www.youtube.com/watch?v=pe5m1diheIA"
-      }
-    ],
     "arena": "circle",
     "briefing": "니투스 실패 원인 90%는 뿌리를 늦게 쳐서! 부패의 숨결 2중첩 칼교대, 찢어가는 가시덩굴(본진+탱 뿌리) 뜨는 즉시 광속 파괴! 튕김 후 빠르게 다시 붙고, 꿈 없는 각성(10초 피해 2배)에 쿨기 올인! 끝나고 뿌리 딜 봅니다!",
     "wipes": [
@@ -5339,7 +5246,12 @@
           }
         ]
       }
-    ]
+    ],
+    "shot": {
+      "img": "./images/nythus.jpg",
+      "time": "04:12",
+      "caption": "원형 단상에서 공대원이 산개·밀집 대응하는 가운데 니투스(23%)가 에메랄드 번개를 시전하는 실전 장면"
+    }
   },
   {
     "id": "wildking",
@@ -5350,16 +5262,6 @@
     "en": "The Wild King (Valdrus Blackthorne)",
     "comp": "2탱 · 4~5힐 · 13~14딜",
     "tag": "★최종 보스 · 까마귀/거미 · 위습 무시 X · 3종 해제 · 3페 분리",
-    "videos": [
-      {
-        "label": "야생왕 5:00",
-        "url": "https://www.youtube.com/watch?v=YJWFiUcRakc"
-      },
-      {
-        "label": "게임조무사 13넴",
-        "url": "https://www.youtube.com/watch?v=pe5m1diheIA"
-      }
-    ],
     "arena": "circle",
     "briefing": "85% 이후 랜덤 변신! 까마귀는 진동 토템+공포 해제, 거미는 애매하게 서지 말고 완전 한 점 밀집+독 해제 토템+무덤 광! 위습 절대 무시 말고 처리, 독·저주·마법 3종 해제 같이 돌리세요. 3페 탱 멀리 빼서 연쇄 번개 차단+녹색 바닥 이탈!",
     "wipes": [
@@ -5575,7 +5477,12 @@
           }
         ]
       }
-    ]
+    ],
+    "shot": {
+      "img": "./images/wildking.jpg",
+      "time": "02:42",
+      "caption": "하이잘 정상 원형 나무 플랫폼 중앙에 모여 발드루스 블랙쏜(야생왕)의 변신 페이즈에 대응하는 실전 장면"
+    }
   }
 ];
     // ===================== RENDERER & STATE =====================
@@ -5863,9 +5770,7 @@
       const links = [];
       links.push(`<button id="copyBriefBtn" type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)]">📋 브리핑 복사</button>`);
       links.push(`<button id="copyBossLinkBtn" type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-[var(--background)] border border-[var(--border)]">🔗 보스 링크</button>`);
-      (boss.videos || []).forEach((v) => {
-        links.push(`<a href="${v.url}" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-[var(--background)] border border-[var(--border)] text-[var(--link)]">▶ ${esc(v.label)} ↗</a>`);
-      });
+
 
       $("#bossHeader").innerHTML = `
         <div class="flex flex-wrap items-start justify-between gap-2">
@@ -5908,6 +5813,31 @@
         <p class="text-xs sm:text-sm text-[var(--foreground)]">${esc(phase.desc)}</p>
         <div class="text-xs font-semibold text-[var(--primary)]">📣 실시간 콜: "${esc(phase.call)}"</div>
       `;
+
+
+      // Reference combat screenshot card
+      const sc = $("#shotCard");
+      if (sc && boss.shot) {
+        sc.innerHTML = `
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="text-xs font-bold">📸 실전 화면 참고</span>
+              <span class="shot-time-badge">${esc(boss.shot.time)} 시점</span>
+            </div>
+            <span class="text-xs text-[var(--muted-foreground)] shrink-0">탭하여 확대</span>
+          </div>
+          <button id="openShotBtn" type="button" class="shot-trigger" aria-label="실전 화면 크게 보기">
+            <img src="${boss.shot.img}" alt="${esc(boss.name)} 실전 화면 (${esc(boss.shot.time)})" class="shot-img" loading="lazy" />
+          </button>
+          <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">${esc(boss.shot.caption)}</p>
+        `;
+        $("#openShotBtn").addEventListener("click", () => {
+          $("#shotModalImg").src = boss.shot.img;
+          $("#shotModalTitle").textContent = `${boss.name} (${boss.shot.time} 시점)`;
+          $("#shotModalCaption").textContent = boss.shot.caption;
+          $("#shotModal").classList.add("is-open");
+        });
+      }
 
       // Role tabs
       $$(".role-tab").forEach((el) => {
@@ -5970,6 +5900,11 @@
     document.addEventListener("keydown", (e) => {
       const tag = (e.target && e.target.tagName) || "";
       if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
+      if (e.key === "Escape") {
+        const sm = $("#shotModal");
+        if (sm) sm.classList.remove("is-open");
+        return;
+      }
       if (e.key === "[") {
         stepBoss(-1);
       } else if (e.key === "]") {
