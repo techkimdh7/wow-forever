@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>WoW: Forever 2D 레이드 공략 미니게임 (전 22넴 × 탱·딜·힐)</title>
+  <meta name="description" content="월드 오브 워크래프트: 포에버 지하 심굴(9넴)·하이잘 정상(13넴) 탱커·딜러·힐러 기믹 연습 2D 웹 미니게임" />
+  <style>
+    :root {
+      --background: #0f1115;
+      --card: #171a21;
+      --border: #2a303c;
+      --foreground: #f1f5f9;
+      --muted-foreground: #94a3b8;
+      --primary: #f59e0b;
+      --primary-foreground: #111827;
+      --link: #fbbf24;
+    }
+    html.light {
+      --background: #f8fafc;
+      --card: #ffffff;
+      --border: #cbd5e1;
+      --foreground: #0f172a;
+      --muted-foreground: #475569;
+      --primary: #d97706;
+      --primary-foreground: #ffffff;
+      --link: #b45309;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0; padding: 0; background: var(--background); color: var(--foreground);
+      font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", system-ui, sans-serif;
+      font-size: 14px; line-height: 1.45;
+    }
+    button, a { font-family: inherit; cursor: pointer; text-decoration: none; color: inherit; }
+    .wrap { max-width: 780px; margin: 0 auto; padding: 12px; display: flex; flex-direction: column; gap: 10px; }
+    .hdr { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding-bottom: 8px; border-bottom: 1px solid var(--border); }
+    .hdr-title { font-size: 16px; font-weight: 800; display: flex; align-items: center; gap: 7px; min-width: 0; }
+    .dot { width: 10px; height: 10px; border-radius: 999px; background: var(--primary); flex-shrink: 0; }
+    .sub { font-size: 11px; color: var(--muted-foreground); margin-top: 2px; }
+    .hdr-btns { display: flex; gap: 6px; flex-shrink: 0; }
+    .btn {
+      padding: 6px 10px; border-radius: 9px; font-size: 12px; font-weight: 600;
+      background: var(--card); border: 1px solid var(--border); color: var(--foreground);
+      display: inline-flex; align-items: center; gap: 4px; white-space: nowrap;
+    }
+    .btn:hover { border-color: var(--primary); }
+    .btn-primary { background: var(--primary); color: var(--primary-foreground); border-color: transparent; font-weight: 800; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 10px 12px; display: flex; flex-direction: column; gap: 8px; }
+    .tabs3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+    .tab {
+      padding: 8px 6px; border-radius: 10px; font-size: 12px; font-weight: 700; text-align: center;
+      background: var(--background); border: 1px solid var(--border); color: var(--muted-foreground);
+    }
+    .tab.is-active { background: var(--primary); color: var(--primary-foreground); border-color: transparent; }
+    .boss-nav { display: flex; gap: 6px; align-items: center; }
+    .boss-cur { flex: 1; min-width: 0; justify-content: space-between; font-weight: 700; background: var(--background); }
+    .boss-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px; }
+    .boss-grid.is-collapsed { display: none; }
+    @media (min-width: 640px) {
+      .boss-grid.cols-barrow { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .boss-grid.cols-hyjal { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+      .boss-grid.cols-core { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+    }
+    .boss-btn {
+      display: flex; align-items: center; gap: 5px; padding: 6px 8px; border-radius: 9px;
+      border: 1px solid var(--border); background: var(--background); font-size: 11.5px; font-weight: 600;
+      text-align: left; min-width: 0;
+    }
+    .boss-btn.is-active { background: var(--primary); color: var(--primary-foreground); border-color: transparent; }
+    .bnum { min-width: 18px; height: 18px; padding: 0 4px; border-radius: 5px; font-size: 10px; font-weight: 800; background: var(--card); color: var(--muted-foreground); display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .boss-btn.is-active .bnum { background: rgba(0,0,0,0.2); color: inherit; }
+    .bname { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1; min-width: 0; }
+    .bgrade { font-size: 10px; font-weight: 800; flex-shrink: 0; opacity: 0.9; }
+    .hud { display: grid; grid-template-columns: 1fr auto auto auto; gap: 8px; align-items: center; font-size: 12px; }
+    .hp-wrap { background: var(--background); border: 1px solid var(--border); border-radius: 999px; height: 18px; overflow: hidden; position: relative; }
+    .hp-fill { height: 100%; background: linear-gradient(90deg, #ef4444, #f97316); transition: width 0.1s linear; }
+    .hp-txt { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 10.5px; font-weight: 800; color: #fff; text-shadow: 0 1px 2px rgba(0,0,0,0.8); }
+    .pill { padding: 3px 8px; border-radius: 8px; background: var(--background); border: 1px solid var(--border); font-weight: 700; white-space: nowrap; font-size: 11.5px; }
+    .banner {
+      min-height: 30px; border-radius: 9px; padding: 5px 10px; font-size: 12.5px; font-weight: 800;
+      display: flex; align-items: center; justify-content: center; text-align: center;
+      background: var(--background); border: 1px solid var(--border); color: var(--muted-foreground);
+    }
+    .banner.warn { border-color: #f59e0b; color: #fbbf24; background: rgba(245,158,11,0.12); }
+    .banner.good { border-color: #22c55e; color: #4ade80; background: rgba(34,197,94,0.12); }
+    .banner.bad { border-color: #ef4444; color: #f87171; background: rgba(239,68,68,0.14); }
+    .cast-bar { display: none; height: 20px; border-radius: 8px; background: var(--background); border: 1px solid #f59e0b; overflow: hidden; position: relative; }
+    .cast-bar.is-on { display: block; }
+    .cast-fill { height: 100%; background: linear-gradient(90deg, #f59e0b, #ef4444); }
+    .cast-txt { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 800; color: #fff; text-shadow: 0 1px 2px rgba(0,0,0,0.9); }
+    .stage { position: relative; width: 100%; border-radius: 12px; overflow: hidden; border: 1px solid var(--border); background: #0b0e14; touch-action: none; user-select: none; }
+    #gameCanvas { display: block; width: 100%; height: auto; aspect-ratio: 640 / 440; touch-action: none; }
+    .overlay {
+      position: absolute; inset: 0; background: rgba(10, 12, 18, 0.86);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      padding: 16px; text-align: center; gap: 10px; color: #f1f5f9;
+    }
+    .overlay.is-hidden { display: none; }
+    .overlay h2 { margin: 0; font-size: 19px; }
+    .overlay p { margin: 0; font-size: 12.5px; color: #cbd5e1; max-width: 440px; }
+    .raid-frames { display: none; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+    .raid-frames.is-on { display: grid; }
+    .rf {
+      padding: 5px 6px; border-radius: 8px; border: 1px solid var(--border); background: var(--background);
+      font-size: 11px; font-weight: 700; text-align: left; position: relative; overflow: hidden;
+    }
+    .rf.is-sel { border-color: #22c55e; }
+    .rf.has-debuff { border-color: #facc15; box-shadow: inset 0 0 0 1px #facc15; }
+    .rf-bar { height: 5px; background: rgba(255,255,255,0.12); border-radius: 4px; overflow: hidden; margin-top: 3px; }
+    .rf-fill { height: 100%; background: #22c55e; }
+    .skills { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+    .skill-btn {
+      position: relative; overflow: hidden; padding: 11px 6px; border-radius: 12px;
+      border: 1px solid var(--border); background: var(--background); color: var(--foreground);
+      display: flex; flex-direction: column; align-items: center; gap: 2px; font-weight: 800;
+    }
+    .skill-btn:active { transform: scale(0.96); }
+    .skill-cd { position: absolute; inset: 0; background: rgba(0,0,0,0.68); color: #fff; font-size: 15px; font-weight: 800; display: none; align-items: center; justify-content: center; }
+    .skill-cd.is-on { display: flex; }
+    .ctrl-hint { font-size: 11px; color: var(--muted-foreground); text-align: center; }
+    .grade-badge { font-size: 42px; font-weight: 900; line-height: 1; color: var(--primary); }
+    .mistake-list { text-align: left; font-size: 12px; color: #fecaca; margin: 0; padding-left: 18px; max-height: 110px; overflow-y: auto; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="hdr">
+      <div style="min-width:0">
+        <div class="hdr-title"><span class="dot"></span><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">WoW: Forever 공략 미니게임</span></div>
+        <div class="sub">전 22넴 × 탱·딜·힐 실시간 2D 기믹 트레이너</div>
+      </div>
+      <div class="hdr-btns">
+        <a id="backBoardLink" href="./index.html" class="btn">🗺️ 전술 보드</a>
+        <button id="muteBtn" type="button" class="btn" aria-label="효과음 전환">🔊</button>
+        <button id="themeBtn" type="button" class="btn" aria-label="테마 전환">🌗</button>
+      </div>
+    </header>
+
+    <!-- Raid & Boss Selector -->
+    <section class="card" aria-label="레이드 및 보스 선택">
+      <div class="tabs3">
+        <button type="button" data-raid="barrow" class="tab raid-tab">지하 심굴 (9)</button>
+        <button type="button" data-raid="hyjal" class="tab raid-tab">하이잘 정상 (13)</button>
+        <button type="button" data-raid="core" class="tab raid-tab">⚡ 핵심 5넴</button>
+      </div>
+      <div class="boss-nav">
+        <button id="prevBossBtn" type="button" class="btn">◀ 이전</button>
+        <button id="toggleGridBtn" type="button" class="btn boss-cur"></button>
+        <button id="nextBossBtn" type="button" class="btn">다음 ▶</button>
+      </div>
+      <div id="bossGrid" class="boss-grid"></div>
+    </section>
+
+    <!-- Role Selector -->
+    <section class="card" aria-label="역할 선택">
+      <div class="tabs3">
+        <button type="button" data-role="tank" class="tab role-tab">🛡️ 탱커</button>
+        <button type="button" data-role="dps" class="tab role-tab">⚔️ 딜러</button>
+        <button type="button" data-role="heal" class="tab role-tab">💚 힐러</button>
+      </div>
+      <div id="roleGoal" class="sub" style="font-size:12px; color:var(--foreground);"></div>
+    </section>
+
+    <!-- Game Card -->
+    <section class="card">
+      <div class="hud">
+        <div class="hp-wrap">
+          <div id="bossHpFill" class="hp-fill" style="width:100%"></div>
+          <div id="bossHpTxt" class="hp-txt">100%</div>
+        </div>
+        <span id="playerHpPill" class="pill" style="color:#4ade80;">HP 100</span>
+        <span id="timerPill" class="pill">48s</span>
+        <span id="scorePill" class="pill" style="color:var(--primary);">100점</span>
+      </div>
+
+      <div id="alertBanner" class="banner">아래 [게임 시작]을 눌러 전투를 시작하세요!</div>
+      <div id="castBar" class="cast-bar">
+        <div id="castFill" class="cast-fill" style="width:100%"></div>
+        <div id="castTxt" class="cast-txt"></div>
+      </div>
+
+      <div class="stage">
+        <canvas id="gameCanvas" width="640" height="440"></canvas>
+
+        <!-- Start Overlay -->
+        <div id="startOverlay" class="overlay">
+          <h2 id="startTitle">한기포효</h2>
+          <p id="startDesc"></p>
+          <button id="startBtn" type="button" class="btn btn-primary" style="padding:11px 26px; font-size:15px; border-radius:12px;">▶ 게임 시작</button>
+          <div style="font-size:11px; color:#94a3b8;">PC: WASD/방향키 + 1·2·3(또는 Q/E/Space) · 모바일: 화면 드래그 이동 + 스킬 버튼</div>
+        </div>
+
+        <!-- Result Overlay -->
+        <div id="resultOverlay" class="overlay is-hidden">
+          <div id="resGrade" class="grade-badge">S</div>
+          <h2 id="resTitle">클리어!</h2>
+          <p id="resStats"></p>
+          <ul id="resMistakes" class="mistake-list"></ul>
+          <div style="display:flex; flex-wrap:wrap; justify-content:center; gap:7px; margin-top:4px;">
+            <button id="retryBtn" type="button" class="btn btn-primary">↻ 다시 도전</button>
+            <button id="resNextBtn" type="button" class="btn">다음 보스 ▶</button>
+            <a id="resBoardLink" href="./index.html" class="btn">🗺️ 공략 보드</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Mini Raid Frames (Healer role) -->
+      <div id="raidFrames" class="raid-frames"></div>
+
+      <!-- Skill Buttons -->
+      <div id="skillBar" class="skills"></div>
+      <div class="ctrl-hint">터치 드래그로 자유 이동 · 탭하여 타겟/위치 지정 · <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> 스킬 사용</div>
+    </section>
+  </div>
+
+  <script src="./game-bosses.js"></script>
+  <script src="./game-engine.js"></script>
+  <script>
+    (function () {
+      const BOSSES = window.GAME_BOSSES;
+      const Engine = window.RaidMiniGame;
+      const MASTERY_KEY = "wf_game_mastery_v1";
+      const $ = (s) => document.querySelector(s);
+      const $$ = (s) => Array.from(document.querySelectorAll(s));
+
+      // Theme sync with docs/index.html
+      const savedTheme = localStorage.getItem("wf_theme");
+      if (savedTheme === "light") document.documentElement.classList.add("light");
+
+      const sfx = new Engine.SoundFX();
+      const state = {
+        raid: "barrow",
+        bossId: "chillhowl",
+        role: "tank",
+        gridOpen: window.innerWidth >= 640
+      };
+      let game = null;
+      let rafId = null;
+      let lastTs = 0;
+
+      // URL hash deep link: #sonya or #sonya:heal
+      const initHash = (location.hash || "").replace(/^#/, "");
+      if (initHash) {
+        const [hid, hrole] = initHash.split(":");
+        const found = BOSSES.find((b) => b.id === hid);
+        if (found) {
+          state.raid = found.raid;
+          state.bossId = found.id;
+        }
+        if (hrole && ["tank", "dps", "heal"].includes(hrole)) state.role = hrole;
+      }
+
+      function loadMastery() {
+        try { return JSON.parse(localStorage.getItem(MASTERY_KEY) || "{}"); } catch (e) { return {}; }
+      }
+      function saveMastery(bossId, role, grade) {
+        const rank = { F: 0, C: 1, B: 2, A: 3, S: 4 };
+        const m = loadMastery();
+        const k = bossId + ":" + role;
+        if (!m[k] || (rank[grade] || 0) > (rank[m[k]] || 0)) {
+          m[k] = grade;
+          try { localStorage.setItem(MASTERY_KEY, JSON.stringify(m)); } catch (e) {}
+        }
+      }
+      function filteredBosses() {
+        return state.raid === "core" ? BOSSES.filter((b) => b.core) : BOSSES.filter((b) => b.raid === state.raid);
+      }
+      function currentBoss() {
+        return BOSSES.find((b) => b.id === state.bossId) || BOSSES[0];
+      }
+
+      function stopLoop() {
+        if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
+      }
+
+      function renderUI() {
+        const list = filteredBosses();
+        if (!list.some((b) => b.id === state.bossId)) state.bossId = list[0].id;
+        const boss = currentBoss();
+        const mastery = loadMastery();
+
+        try { history.replaceState(null, "", "#" + boss.id + ":" + state.role); } catch (e) {}
+        $("#backBoardLink").href = "./index.html#" + boss.id;
+        $("#resBoardLink").href = "./index.html#" + boss.id;
+
+        $$(".raid-tab").forEach((el) => el.classList.toggle("is-active", el.dataset.raid === state.raid));
+        $$(".role-tab").forEach((el) => el.classList.toggle("is-active", el.dataset.role === state.role));
+
+        const idx = list.findIndex((b) => b.id === boss.id);
+        $("#toggleGridBtn").innerHTML = `<span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${idx + 1}/${list.length} · ${boss.name}</span><span style="color:var(--muted-foreground);font-size:11px;flex-shrink:0;">${state.gridOpen ? "▲" : "▾ 목록"}</span>`;
+        const grid = $("#bossGrid");
+        grid.className = "boss-grid cols-" + state.raid + (state.gridOpen ? "" : " is-collapsed");
+        grid.innerHTML = list.map((b) => {
+          const g = mastery[b.id + ":" + state.role];
+          const badge = g ? `<span class="bgrade">${g}</span>` : "";
+          return `<button type="button" data-boss="${b.id}" class="boss-btn${b.id === boss.id ? " is-active" : ""}"><span class="bnum">${b.num}</span><span class="bname">${b.core ? "★" : ""}${b.name}</span>${badge}</button>`;
+        }).join("");
+        $$(".boss-btn").forEach((el) => {
+          el.addEventListener("click", () => {
+            state.bossId = el.dataset.boss;
+            if (window.innerWidth < 640) state.gridOpen = false;
+            initEncounter();
+          });
+        });
+
+        $("#roleGoal").textContent = "미션: " + boss.roleGoal[state.role];
+        $("#startTitle").textContent = `${boss.name} (${boss.en})`;
+        $("#startDesc").textContent = boss.roleGoal[state.role];
+
+        // Skills
+        const skills = Engine.getSkills(state.role);
+        $("#skillBar").innerHTML = skills.map((sk, i) => `
+          <button type="button" data-slot="${i}" class="skill-btn" style="border-color:${sk.color}55">
+            <span style="font-size:18px">${sk.icon}</span>
+            <span style="font-size:12px">[${sk.key}] ${sk.short}</span>
+            <div class="skill-cd" id="skCd${i}"></div>
+          </button>
+        `).join("");
+        $$(".skill-btn").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            if (game) game.useSkill(Number(btn.dataset.slot));
+          });
+        });
+
+        $("#raidFrames").classList.toggle("is-on", state.role === "heal");
+      }
+
+      function updateHud(h) {
+        $("#bossHpFill").style.width = Math.max(0, h.hp) + "%";
+        $("#bossHpTxt").textContent = `${currentBoss().name} ${h.hp}%` + (h.shieldOnBoss ? " (99%보호막!)" : "");
+        const pPill = $("#playerHpPill");
+        pPill.textContent = `HP ${h.playerHp}` + (h.playerShield > 0 ? `+${h.playerShield}` : "");
+        pPill.style.color = h.playerHp > 50 ? "#4ade80" : (h.playerHp > 25 ? "#fbbf24" : "#f87171");
+        $("#timerPill").textContent = h.timeLeft + "s";
+        $("#scorePill").textContent = h.score + "점";
+
+        const bn = $("#alertBanner");
+        if (h.banner && h.banner.timer > 0) {
+          bn.textContent = h.banner.text;
+          bn.className = "banner " + (h.banner.kind || "warn");
+        } else if (h.wellStacks >= 10) {
+          bn.textContent = `압도적인 힘 ${h.wellStacks}중첩! 초록 바닥 밟아 정화하세요!`;
+          bn.className = "banner warn";
+        } else {
+          bn.textContent = "기믹 알림 대기 중 — 바닥과 디버프를 주시하세요!";
+          bn.className = "banner";
+        }
+
+        const cb = $("#castBar");
+        if (h.castBar) {
+          cb.classList.add("is-on");
+          $("#castFill").style.width = Math.max(0, (h.castBar.timer / h.castBar.max) * 100) + "%";
+          $("#castTxt").textContent = `⚡ ${h.castBar.name} 시전 중! (${h.castBar.timer.toFixed(1)}s)`;
+        } else {
+          cb.classList.remove("is-on");
+        }
+
+        h.cds.forEach((cd, i) => {
+          const el = $("#skCd" + i);
+          if (!el) return;
+          if (cd > 0.05) {
+            el.classList.add("is-on");
+            el.textContent = cd.toFixed(1);
+          } else {
+            el.classList.remove("is-on");
+          }
+        });
+
+        if (state.role === "heal") {
+          const rf = $("#raidFrames");
+          rf.innerHTML = h.allies.map((a) => `
+            <button type="button" data-ally="${a.id}" class="rf${h.selectedAlly === a.id ? " is-sel" : ""}${a.debuff ? " has-debuff" : ""}">
+              <div style="display:flex;justify-content:space-between;gap:2px;">
+                <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${a.name}</span>
+                <span>${a.debuff ? "⚠" : a.hp}</span>
+              </div>
+              <div class="rf-bar"><div class="rf-fill" style="width:${a.hp}%;background:${a.hp > 50 ? "#22c55e" : "#ef4444"}"></div></div>
+            </button>
+          `).join("");
+          rf.querySelectorAll(".rf").forEach((el) => {
+            el.addEventListener("click", () => {
+              if (game) game.selectedAlly = el.dataset.ally;
+            });
+          });
+        }
+      }
+
+      function showResult(s) {
+        saveMastery(s.bossId, s.role, s.grade);
+        $("#resGrade").textContent = s.grade;
+        $("#resGrade").style.color = s.grade === "S" ? "#facc15" : (s.result === "win" ? "#4ade80" : "#f87171");
+        $("#resTitle").textContent = s.result === "win" ? "공략 성공! (클리어)" : "전멸... 다시 도전!";
+        $("#resStats").textContent = `점수 ${s.score}점 · 기믹 성공 ${s.successCount}회 · 피격/실수 ${s.hitCount}회 · 소요 ${s.time}초`;
+        const entries = Object.entries(s.mistakes);
+        const ul = $("#resMistakes");
+        ul.innerHTML = entries.length
+          ? entries.map(([k, v]) => `<li>${k} (${v}회)</li>`).join("")
+          : `<li style="color:#4ade80">실수 없음! 완벽한 플레이였습니다!</li>`;
+        $("#resultOverlay").classList.remove("is-hidden");
+        renderUI();
+      }
+
+      function initEncounter() {
+        stopLoop();
+        const canvas = $("#gameCanvas");
+        game = new Engine({
+          canvas,
+          boss: currentBoss(),
+          role: state.role,
+          sfx,
+          isLight: document.documentElement.classList.contains("light"),
+          onHud: updateHud,
+          onEnd: showResult
+        });
+        $("#startOverlay").classList.remove("is-hidden");
+        $("#resultOverlay").classList.add("is-hidden");
+        renderUI();
+        game.render();
+      }
+
+      function loop(ts) {
+        if (!lastTs) lastTs = ts;
+        const dt = Math.min(0.05, (ts - lastTs) / 1000);
+        lastTs = ts;
+        if (game) {
+          game.step(dt);
+          game.render();
+        }
+        if (game && game.state === "running") {
+          rafId = requestAnimationFrame(loop);
+        } else {
+          rafId = null;
+        }
+      }
+
+      function startGame() {
+        if (!game) initEncounter();
+        $("#startOverlay").classList.add("is-hidden");
+        $("#resultOverlay").classList.add("is-hidden");
+        game.reset();
+        game.start();
+        lastTs = 0;
+        stopLoop();
+        rafId = requestAnimationFrame(loop);
+      }
+
+      // Bindings
+      $$(".raid-tab").forEach((el) => {
+        el.addEventListener("click", () => {
+          state.raid = el.dataset.raid;
+          state.bossId = filteredBosses()[0].id;
+          if (window.innerWidth < 640) state.gridOpen = true;
+          initEncounter();
+        });
+      });
+      $$(".role-tab").forEach((el) => {
+        el.addEventListener("click", () => {
+          state.role = el.dataset.role;
+          initEncounter();
+        });
+      });
+      function stepBoss(delta) {
+        const list = filteredBosses();
+        const idx = Math.max(0, list.findIndex((b) => b.id === state.bossId));
+        state.bossId = list[(idx + delta + list.length) % list.length].id;
+        initEncounter();
+      }
+      $("#prevBossBtn").addEventListener("click", () => stepBoss(-1));
+      $("#nextBossBtn").addEventListener("click", () => stepBoss(1));
+      $("#resNextBtn").addEventListener("click", () => stepBoss(1));
+      $("#toggleGridBtn").addEventListener("click", () => { state.gridOpen = !state.gridOpen; renderUI(); });
+      $("#startBtn").addEventListener("click", startGame);
+      $("#retryBtn").addEventListener("click", startGame);
+      $("#muteBtn").addEventListener("click", () => {
+        sfx.muted = !sfx.muted;
+        $("#muteBtn").textContent = sfx.muted ? "🔇" : "🔊";
+      });
+      $("#themeBtn").addEventListener("click", () => {
+        document.documentElement.classList.toggle("light");
+        const isL = document.documentElement.classList.contains("light");
+        try { localStorage.setItem("wf_theme", isL ? "light" : "dark"); } catch (e) {}
+        if (game) { game.isLight = isL; game.render(); }
+      });
+
+      // Keyboard
+      document.addEventListener("keydown", (e) => {
+        if (!game) return;
+        if (["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "Space"].includes(e.code)) e.preventDefault();
+        game.input.keys[e.code] = true;
+        game.input.keys[e.key] = true;
+        if (e.key === "1" || e.key === "q" || e.key === "Q") game.useSkill(0);
+        if (e.key === "2" || e.key === "e" || e.key === "E") game.useSkill(1);
+        if (e.key === "3" || e.code === "Space") game.useSkill(2);
+      });
+      document.addEventListener("keyup", (e) => {
+        if (!game) return;
+        game.input.keys[e.code] = false;
+        game.input.keys[e.key] = false;
+      });
+
+      // Canvas mouse & touch virtual joystick
+      const canvas = $("#gameCanvas");
+      function toLogical(clientX, clientY) {
+        const r = canvas.getBoundingClientRect();
+        return { x: (clientX - r.left) * (Engine.WIDTH / r.width), y: (clientY - r.top) * (Engine.HEIGHT / r.height) };
+      }
+      canvas.addEventListener("mousedown", (e) => {
+        if (!game) return;
+        const p = toLogical(e.clientX, e.clientY);
+        game.handleClick(p.x, p.y);
+      });
+      canvas.addEventListener("touchstart", (e) => {
+        if (!game || game.state !== "running") return;
+        e.preventDefault();
+        const t = e.touches[0];
+        const p = toLogical(t.clientX, t.clientY);
+        game.handleClick(p.x, p.y);
+        game.input.joyActive = true;
+        game.input.joyOriginX = p.x;
+        game.input.joyOriginY = p.y;
+        game.input.joyX = 0;
+        game.input.joyY = 0;
+      }, { passive: false });
+      canvas.addEventListener("touchmove", (e) => {
+        if (!game || !game.input.joyActive) return;
+        e.preventDefault();
+        const t = e.touches[0];
+        const p = toLogical(t.clientX, t.clientY);
+        const dx = p.x - game.input.joyOriginX;
+        const dy = p.y - game.input.joyOriginY;
+        const d = Math.hypot(dx, dy);
+        const max = 38;
+        game.input.joyX = d > 1 ? (dx / Math.max(d, max)) : 0;
+        game.input.joyY = d > 1 ? (dy / Math.max(d, max)) : 0;
+      }, { passive: false });
+      const endTouch = () => {
+        if (!game) return;
+        game.input.joyActive = false;
+        game.input.joyX = 0;
+        game.input.joyY = 0;
+      };
+      canvas.addEventListener("touchend", endTouch);
+      canvas.addEventListener("touchcancel", endTouch);
+
+      initEncounter();
+    })();
+  </script>
+</body>
+</html>

@@ -271,6 +271,7 @@
         <p class="text-xs text-[var(--muted-foreground)] mt-0.5 truncate">지하 심굴(9넴) · 하이잘 정상(13넴) · 공대장 모바일 가이드</p>
       </div>
       <div class="flex items-center gap-1.5 shrink-0">
+        <a href="./game.html" class="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-[var(--card)] border border-[var(--border)] text-[var(--foreground)]">🎮 공략 게임</a>
         <button id="academyBtn" type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-[var(--card)] border border-[var(--border)] text-[var(--foreground)]">🎓 학원팟</button>
         <button id="themeToggleBtn" type="button" class="hidden px-2.5 py-1.5 rounded-lg text-xs font-medium bg-[var(--card)] border border-[var(--border)]">🌗 테마</button>
         <button id="copyAllLinkBtn" type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-[var(--card)] border border-[var(--border)] text-[var(--foreground)]">🔗 공유</button>
@@ -5913,6 +5914,7 @@
       // Boss header card
       const links = [];
       links.push(`<button id="copyBriefBtn" type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)]">📋 브리핑 복사</button>`);
+      links.push(`<a href="./game.html#${boss.id}" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-[var(--background)] border border-[var(--border)] text-[var(--link)]">🎮 미니게임 연습</a>`);
       links.push(`<button id="copyBossLinkBtn" type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-[var(--background)] border border-[var(--border)]">🔗 보스 링크</button>`);
 
 

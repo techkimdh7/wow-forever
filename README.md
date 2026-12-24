@@ -11,6 +11,7 @@
 
 ### 0. 공대장 운영 템플릿 & 모바일 전술 보드
 - [모바일 2D 인터랙티브 전술 보드 (GitHub Pages 라이브)](https://techkimdh7.github.io/wow-forever/) · [단일 HTML 원본](./docs/index.html) — 지하 심굴(9넴)·하이잘 정상(13넴) 2D 진형도, 페이즈 전환, 역할 필터, 브리핑/링크 복사, 전 보스 실전 시점 스크린샷 보조
+- [2D 공략 연습 미니게임 (전 22넴 × 탱·딜·힐)](https://techkimdh7.github.io/wow-forever/game.html) · [게임 HTML](./docs/game.html) — PC(WASD+1·2·3)·모바일(터치 드래그+스킬 버튼) 실시간 기믹 트레이너 & 숙련 등급(S/A/B/C) 저장
 - [디스코드 링크 무료 배포 가이드](./docs/DEPLOY_DISCORD_LINK.md) — Netlify Drop(15초)·GitHub Pages로 공대원 공유 링크 만들기 & `#보스아이디` 직행 링크
 - [공대 모집·조합·역할 배분 템플릿](./00-raid-leader-templates/recruitment-and-comp.md) — 10인/20인 권장 조합, 복붙용 모집 공고, 네임드 전 역할 배분표
 - [디스코드 공지 및 브리핑 템플릿](./00-raid-leader-templates/discord-briefing-template.md) — 출발 전 공지, 표준 징표 규칙, 30초 브리핑 공식, 전멸 피드백 요령

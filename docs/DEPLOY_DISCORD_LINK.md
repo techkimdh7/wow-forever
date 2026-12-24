@@ -3,7 +3,8 @@
 `docs/index.html`은 **외부 CDN 없이 혼자 작동하는 완전 단독형 모바일 2D 전술 보드 웹앱**입니다.  
 현재 **`techkimdh7/wow-forever`** 저장소로 GitHub Pages 배포가 완료되어 바로 아래 링크를 **디스코드 공지 채널에 고정**하면 됩니다!
 
-- **라이브 주소:** https://techkimdh7.github.io/wow-forever/
+- **라이브 주소 (전술 보드):** https://techkimdh7.github.io/wow-forever/
+- **라이브 주소 (2D 공략 미니게임):** https://techkimdh7.github.io/wow-forever/game.html
 - **GitHub 저장소:** https://github.com/techkimdh7/wow-forever
 
 ---
