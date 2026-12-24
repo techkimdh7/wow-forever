@@ -14,6 +14,7 @@
 - [디스코드 링크 무료 배포 가이드](./docs/DEPLOY_DISCORD_LINK.md) — Netlify Drop(15초)·GitHub Pages로 공대원 공유 링크 만들기 & `#보스아이디` 직행 링크
 - [공대 모집·조합·역할 배분 템플릿](./00-raid-leader-templates/recruitment-and-comp.md) — 10인/20인 권장 조합, 복붙용 모집 공고, 네임드 전 역할 배분표
 - [디스코드 공지 및 브리핑 템플릿](./00-raid-leader-templates/discord-briefing-template.md) — 출발 전 공지, 표준 징표 규칙, 30초 브리핑 공식, 전멸 피드백 요령
+- [초보 학원팟 공대장 진행 대본 & 네임드별 멘트](./00-raid-leader-templates/academy-raid-leader-scripts.md) — 지하 심굴(10인)·하이잘 정상(20인) 학원팟 7원칙, 오프닝·전멸 수습 대본, 네임드별 브리핑·콜·실전 화면
 - [CurseForge 공대장 애드온 & 셀프 세팅 가이드](./00-raid-leader-templates/curseforge-addons-setup.md) — 포에버 호환 필수 6종, 단계별 세팅, 화면 배치도, 복붙 매크로 & 트러블슈팅
 
 ### 1. 지하 심굴 (The Barrow Deeps — 10인)
